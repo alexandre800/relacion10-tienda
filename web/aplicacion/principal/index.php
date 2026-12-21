@@ -3,7 +3,7 @@ include_once(dirname(__FILE__) . "/../../cabecera.php");
 
 $barra = [
     ["TEXTO" => "inicio", "ENLACE" => "../../index.php"],
-    ["TEXTO" => "Relación 8", "ENLACE" => "index.php"],
+    ["TEXTO" => "Relación 10", "ENLACE" => "index.php"],
 ];
 
 //si se pulsa el botón de iniciar sesión, redirige a login.php 
@@ -80,3 +80,4 @@ function cuerpo($contVisitas)
 <?php
 
 }
+?>

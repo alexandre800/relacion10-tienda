@@ -25,20 +25,6 @@ spl_autoload_register(function ($clase) {
 include(RUTABASE . "/aplicacion/plantilla/plantilla.php");
 
 //creo todos los objetos que necesita mi aplicación
-//-------------para la relación 8
-const COLORESTEXTO = [
-    "negro"=>"black", 
-    "blanco"=>"white", 
-    "azul"=>"blue", 
-    "marron"=>"brown"
-];
-const COLORESFONDO = [
-    "blanco"=>"white",
-    "rojo"=>"red", 
-    "verde"=>"green", 
-    "azul"=>"blue",
-    "morado"=>"purple"
-];
 
 session_start();//inicia la sesion
 

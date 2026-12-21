@@ -3,8 +3,7 @@
 include_once(dirname(__FILE__) . "/../../cabecera.php");
 
 $barra = [
-    ["TEXTO" => "Inicio", "ENLACE" => "../../index.php"],
-    ["TEXTO" => "Relación 8", "ENLACE" => "../principal/index.php"],
+    ["TEXTO" => "Tienda", "ENLACE" => "../../index.php"],
     ["TEXTO" => "Inicio sesión", "ENLACE" => "login.php"]
 ];
 
@@ -27,7 +26,7 @@ if (isset($_POST["registrar"])) {
             $acl->getNombre($codUsuario),
             $acl->getPermisos($codUsuario)
         )) {//si no hay fallos, devuelve a index
-            header("location: ../principal/index.php");
+            header("location: ../../index.php");
         } else
             $error = "Fallo al registrar el usuario";
     } else
@@ -36,16 +35,16 @@ if (isset($_POST["registrar"])) {
 }
 
 //vista
-inicioCabecera("RELACION 8");
+inicioCabecera("RELACION 10");
 cabecera();
 finCabecera();
-inicioCuerpo("Relación 8", $barra);
+inicioCuerpo("Relación 10", $barra);
 cuerpo($error);
 finCuerpo();
 
 function cabecera() {}
 
-function cuerpo($error)
+function cuerpo(string $error)
 {
 
     if ($error !== "") {

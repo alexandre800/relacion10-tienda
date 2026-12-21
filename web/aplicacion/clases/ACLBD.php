@@ -35,7 +35,7 @@ class ACLBD extends ACLBase{
         if ($this->existeNombreRole($nombre))
             return false;
             
-        for ($cont = 1; $cont<=10; $cont++) {
+        for ($cont = 1; $cont<=3; $cont++) {
             if (isset($permisos[$cont])) {
                 $aPermisos[$cont] = isset($permisos[$cont]) && (boolean)$permisos[$cont]?'1':'0';
             }
@@ -48,15 +48,11 @@ class ACLBD extends ACLBase{
         
         $sentencia="insert into acl_roles (".
             "     nombre, ".
-            "    perm1, perm2,perm3,perm4,perm5,".
-            "    perm6,perm7, perm8, perm9, perm10".
+            "    perm8, perm9, perm10".
             "       ) values (".
             "     '$nombre', ".
             "    {$aPermisos[1]}, {$aPermisos[2]},".
-            "    {$aPermisos[3]},{$aPermisos[4]},".
-            "    {$aPermisos[5]}, {$aPermisos[6]},".
-            "    {$aPermisos[7]}, {$aPermisos[8]},".
-            "    {$aPermisos[9]}, {$aPermisos[10]}".
+            "    {$aPermisos[3]}".
             "          )";
         $resultado=$this->_sqli->query($sentencia);
         return $resultado==true;
@@ -149,15 +145,14 @@ class ACLBD extends ACLBase{
             return false;
 
             
-        $consulta = "SELECT `perm1`, `perm2`, `perm3`, `perm4`, `perm5`,".
-                    "      `perm6`, `perm7`, `perm8`, `perm9`, `perm10` ".
+        $consulta = "SELECT `perm8`, `perm9`, `perm10` ".
                     "     FROM `acl_roles` ".
                     "     WHERE cod_acl_role = $codRole";
         
         
         $resul = $this->_sqli->query($consulta)->fetch_row();
         $perm=[];
-        for($cont=1;$cont<11;$cont++)
+        for($cont=1;$cont<4;$cont++)
             $perm[$cont]=(bool)$resul[$cont-1];
         
         return ($perm);

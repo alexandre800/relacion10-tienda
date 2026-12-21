@@ -1,8 +1,5 @@
 <?php
 
-// include_once(dirname(__FILE__) . "/../../cabecera.php");
-
-//controlador
 mysqli_report(MYSQLI_REPORT_OFF);
 
 $usuario=getenv("MYSQL_USER");
@@ -16,9 +13,3 @@ if($bd->connect_errno){
     exit;
 }
 $bd->set_charset("utf8");
-
-// $consulta=mysqli_query($bd, "SELECT * from usuarios");
-// $filas=[];
-// while($fila = mysqli_fetch_assoc($consulta)){
-//     $filas[]=$fila;
-// }
