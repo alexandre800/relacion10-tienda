@@ -117,3 +117,15 @@ body {
     border:thin solid red;
     padding:5px;
 }
+
+.tarjetas{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+}
+.tarjeta{
+    border: 1px solid black;
+    border-radius: 20px;
+    padding: 10px;
+    margin: 5px;
+    /* width: 40%; */
+}

@@ -85,11 +85,11 @@ function inicioCuerpo($cabecera, array $ubicacion)
                 <ul>
                     <li><a href="../../index.php">Inicio</a></li>
                     <!-- <li><a href="../principal/index.php">Página principal</a></li> -->
-                    <?php
+                    <!-- <?php
                     if (isset($_SESSION["acceso"]["validado"]) 
                         && $_SESSION["acceso"]["validado"] === true)
                         echo "<li><a href='../usuarios/index.php'>Usuarios</a></li>";
-                    ?>
+                    ?> -->
                 </ul>
 
             </div>
