@@ -9,23 +9,19 @@ if ($id == -1) {
     paginaError("No se ha indicado el usuario");
     exit;
 }
-if (!$acceso->puedePermiso(2) || !$acceso->puedePermiso(3)) {
+if (!$acceso->puedePermiso(3)) {
     paginaError("No tiene permisos necesarios para acceder a esta página");
     exit;
 }
 
 $barra = [
     ["TEXTO" => "inicio", "ENLACE" => "../../index.php"],
-    ["TEXTO" => "página principal", "ENLACE" => "../principal/index.php"],
     ["TEXTO" => "usuarios", "ENLACE" => "index.php"],
     ["TEXTO" => "modificar usuario", "ENLACE" => "modificarUsuario.php?id={$id}"]
 ];
 
 $consulta = mysqli_query($bd, "SELECT * from usuarios where cod_usuario=$id");
 $fila = mysqli_fetch_assoc($consulta);
-
-$fechaDat = DateTime::createFromFormat('Y-m-d', $fila["fecha_nacimiento"]);
-$fechaEsp = $fechaDat->format('d/m/Y');
 
 $datos = [
     "cod_usuario" => $fila["cod_usuario"],
@@ -36,11 +32,7 @@ $datos = [
     "codRole" => $acl->getUsuarioRole($fila["cod_usuario"]),
     "direccion" => $fila["direccion"],
     "poblacion" => $fila["poblacion"],
-    "provincia" => $fila["provincia"],
-    "CP" => $fila["CP"],
-    "fecha_nacimiento" => $fechaEsp,
-    "borrado" => $fila["borrado"],
-    "foto" => $fila["foto"],
+    "borrado" => $fila["borrado"]
 ];
 $errores = [];
 
@@ -94,68 +86,16 @@ if (isset($_POST["add"])) {
     elseif (!validaCadena($poblacion, 30, ""))
         $errores["poblacion"] = "debe tener menos de 30 caracteres";
 
-    //provincia
-    $provincia = $_POST["provincia"] ?? "";
-    $datos["provincia"] = $provincia;
-    if ($provincia === "")
-        $errores["provincia"] = "hace falta introducir la provincia";
-    elseif (!validaCadena($provincia, 30, ""))
-        $errores["provincia"] = "debe tener menos de 30 caracteres";
-
-    //codigo postal
-    $cp = $_POST["CP"] ?? "";
-    $datos["CP"] = $cp;
-    if ($cp === "")
-        $errores["CP"] = "hace falta introducir el código postal";
-    elseif (!validaExpresion($cp, "/^[0-9]{5}$/", "00000"))
-        $errores["CP"] = "el código postal debe tener 5 dígitos";
-
-    //fecha nacimiento
-    $fecha_nacimiento = $_POST["fecha_nacimiento"] ?? "";
-    $datos["fecha_nacimiento"] = $fecha_nacimiento;
-    if ($fecha_nacimiento === "")
-        $errores["fecha_nacimiento"] = "hace falta introducir la fecha de nacimiento";
-    elseif (!validaFecha($fecha_nacimiento, ""))
-        $errores["fecha_nacimiento"] = "fecha no válida (debe ser formato d/m/Y)";
-
     //borrado
     $borrado = isset($_POST["borrado"]) ? 1 : 0;
     $datos["borrado"] = $borrado;
 
-    //foto
-    $foto = $_FILES["foto"];
-    $nomFoto = "";
-    if ($foto["error"] === 4)
-        $datos["foto"] = "user.png";
-    else {
-
-        $carac = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
-        for ($i = 0; $i < 20; $i++) {
-            $nomFoto .= $carac[mt_rand(0, 60)];
-        }
-        $nomFoto .= ".jpg";
-
-        // Ruta donde guardar la imagen
-        $rutaDestino = "../../imagenes/fotos/" . $nomFoto;
-
-        // Crear una copia en la carpeta destino
-        move_uploaded_file($foto["tmp_name"], $rutaDestino);
-
-        $datos["foto"] = $nomFoto;
-    }
-
-
     //si no hay errores, se modifica el usuario
     if (!$errores) {
-        $fechaDate = DateTime::createFromFormat('d/m/Y', $fecha_nacimiento);
-        $fechaSQL = $fechaDate->format('Y-m-d');
         if (mysqli_query($bd, "UPDATE usuarios
                 set nick='{$nick}', nombre='{$nombre}', nif='{$nif}', 
-                direccion='{$direccion}', poblacion='{$poblacion}', 
-                provincia='{$provincia}', CP='{$cp}', 
-                fecha_nacimiento='{$fechaSQL}', borrado={$borrado},
-                foto='{$datos["foto"]}' 
+                direccion='{$direccion}', poblacion='{$poblacion}',
+                borrado='{$borrado}'
                 where cod_usuario={$datos["cod_usuario"]}")) {
 
             $acl->setNombre($codUsu, $nombre);
@@ -163,27 +103,10 @@ if (isset($_POST["add"])) {
             $acl->setBorrado($codUsu, $borrado);
             $acl->setUsuarioRole($codUsu, $codRole);
 
-            //redirige a verUsuario con el id del usuario actualizado
-            header("location: verUsuario.php?id={$datos['cod_usuario']}");
+            //redirige a usuarios
+            header("location: index.php");
         } else { //página de error si falla el update
             paginaError("error en la modificación");
-            exit;
-        }
-    }
-}
-
-if (isset($_POST["modifPasswd"])) {
-
-    $passwd1 = $_POST["passwd1"] ?? "";
-    if ($passwd1 === "")
-        $errores["passwd1"] = "hace falta introducir la contraseña";
-
-    if (!$errores) {
-
-        if ($acl->setContrasenia($datos['cod_usuario'], $passwd1))
-            header("location: verUsuario.php?id={$datos['cod_usuario']}");
-        else {
-            paginaError("error en el cambio de contraseña");
             exit;
         }
     }
@@ -193,7 +116,7 @@ if (isset($_POST["modifPasswd"])) {
 inicioCabecera("APLICACION PRIMER TRIMESTRE");
 cabecera();
 finCabecera();
-inicioCuerpo("Relacion 9", $barra);
+inicioCuerpo("Relacion 10", $barra);
 cuerpo($datos, $errores, $acl); //llamo a la vista
 finCuerpo();
 
@@ -206,22 +129,9 @@ function cuerpo(array $datos, array $errores, ACLBD $acl)
 {
 
 ?>
-    <br><br>
-    <h2>Para cambiar solo la contraseña:</h2>
-    <form method="post">
-        <label for="passwd">Contraseña:</label>
-        <input type="password" id="passwd1" name="passwd1" value=<?= $datos["passwd"] ?? "" ?>>
-        <?php
-        if (isset($errores["passwd1"])) {
-            echo "<span style='color:red'>{$errores["passwd1"]}</span>";
-        }
-        ?>
-        <br><br>
-        <input type="submit" name="modifPasswd" value="Cambiar contraseña">
-    </form>
 
     <br><br>
-    <h2>Datos del nuevo usuario</h2>
+    <h2>Datos del usuario</h2>
     <form method="post" enctype="multipart/form-data">
         <label for="nick">Nick:</label>
         <input type="text" readonly name="nick" value=<?= $datos["nick"] ?? "" ?>>
@@ -264,7 +174,7 @@ function cuerpo(array $datos, array $errores, ACLBD $acl)
             <?php
             foreach ($acl->dameRoles() as $clave => $valor) {
                 echo "<option value='{$clave}'";
-                if(!$acl->getUsuarioRole($datos["cod_usuario"]))
+                if($acl->getUsuarioRole($datos["cod_usuario"]))
                     echo " selected";
                 echo ">{$valor}</option>";
             }
@@ -287,43 +197,10 @@ function cuerpo(array $datos, array $errores, ACLBD $acl)
         if (isset($errores["poblacion"])) {
             echo "<span style='color:red'>{$errores["poblacion"]}</span>";
         }
-        ?>
-        <br><br>
-
-        <label for="provincia">Provincia:</label>
-        <input type="text" name="provincia" value=<?= $datos["provincia"] ?? "" ?>>
-        <?php
-        if (isset($errores["provincia"])) {
-            echo "<span style='color:red'>{$errores["provincia"]}</span>";
-        }
-        ?>
-        <br><br>
-
-        <label for="cp">Código Postal:</label>
-        <input type="text" name="CP" value=<?= $datos["CP"] ?? "" ?>>
-        <?php
-        if (isset($errores["CP"])) {
-            echo "<span style='color:red'>{$errores["CP"]}</span>";
-        }
-        ?>
-        <br><br>
-
-        <label for="fecha_nacimiento">Fecha de nacimiento:</label>
-        <input type="text" name="fecha_nacimiento" value=<?= $datos["fecha_nacimiento"] ?? "" ?>>
-        <?php
-        if (isset($errores["fecha_nacimiento"])) {
-            echo "<span style='color:red'>{$errores["fecha_nacimiento"]}</span>";
-        }
-        ?>
-        <br><br>
-
+        ?><br><br>
         <label for="borrado">Borrado:</label>
         <input type="checkbox" name="borrado" value=1 disabled
             <?= $datos["borrado"] ? "checked" : "" ?>>
-        <br><br>
-
-        <label for="foto">Foto:</label>
-        <input type="file" name="foto" accept="image/*">
         <br><br>
 
         <input type="submit" name="add" value="Modificar">
@@ -331,7 +208,6 @@ function cuerpo(array $datos, array $errores, ACLBD $acl)
     </form>
 
     <a href="index.php">Volver a usuarios</a>
-    <a href="verUsuario.php?id=<?= $datos['cod_usuario'] ?>">Ver usuario</a>
 
 <?php
 

@@ -15,10 +15,25 @@ if (isset($_POST["logout"])) {
     header("location: /aplicacion/acceso/logout.php");
 }
 
-$consulta=mysqli_query($bd, "SELECT * from cons_productos");
-$productos=[];
-while($fila = mysqli_fetch_assoc($consulta)){
-    $productos[]=$fila;
+$consulta = mysqli_query($bd, "SELECT * from cons_productos");
+$productos = [];
+while ($fila = mysqli_fetch_assoc($consulta)) {
+    $productos[] = $fila;
+}
+
+//si se pulsa el botón de productos, redirige a productos.php 
+if (isset($_POST["productos"])) {
+    header("location: /aplicacion/productos/index.php");
+}
+if (isset($_POST["categorias"])) {
+    header("location: /aplicacion/categorias/index.php");
+}
+if (isset($_POST["usuarios"])) {
+    header("location: /aplicacion/usuarios/index.php");
+}
+if(isset($_POST["perfil"])){
+    $codUsu = $acl->getCodUsuario($acceso->getNick());
+    header("location: /aplicacion/usuarios/perfilUsuario.php?id={$codUsu}");
 }
 
 //dibuja la plantilla de la vista
@@ -31,9 +46,7 @@ finCuerpo();
 
 // **********************************************************
 //vista
-function cabecera()
-{
-}
+function cabecera() {}
 
 //vista
 function cuerpo(Acceso $acceso, array $productos)
@@ -48,50 +61,56 @@ function cuerpo(Acceso $acceso, array $productos)
     </form>
 
     <h1>Tienda</h1>
-<?php
+    <form action="" method="post">
+    <?php
 
-if($acceso->hayUsuario()){
-    echo "<button>Mi perfil</button>";
-}
-if($acceso->puedePermiso(1)){
-    echo "<button>Mis compras</button>";
-    echo "<button>Cesta de la compra</button>";
-}
-if($acceso->puedePermiso(2)){
-    echo "<button>Productos</button>";
-    echo "<button>Categorías</button>";
-}
-if($acceso->puedePermiso(3)){
-    echo "<button>Usuarios</button>";
-}
-
-echo "<div class=\"tarjetas\">";
-
-foreach($productos as $prod){
-    echo "<div class='tarjeta'>";
-
-    $fecha = DateTime::createFromFormat('Y-m-d', $prod["fecha_alta"]);
-    $fechaDMY = $fecha->format("d/m/Y");
-
-    echo "<img src='/imagenes/fotos/{$prod['foto']}' alt='sin imagen'>".
-    "<h2>{$prod['nombre']} - categoría: {$prod['nombre_categoria']}</h2>".
-    "Fabricante: ".$prod['fabricante']."<br>".
-    "Disponibles: ".$prod["unidades"]."<br>".
-    "Fecha de alta: ".$fechaDMY."<br>".
-    "Precio: ".$prod["precio_venta"]."€ <br>";
-
-    echo "<select name='selecUds'>";
-    $uds = $prod["unidades"];
-    for($i=1; $i<=$uds; $i++){
-        echo "<option>{$i}</option>";
+    if ($acceso->hayUsuario()) {
+        echo "<input type='submit' name='perfil' value='Mi perfil'>";
     }
-    echo "</select><button name='comprar' ";
-    echo ($acceso->puedePermiso(1)) ? "" : "disabled=true";
-    echo ">Comprar</button>";
+    if ($acceso->puedePermiso(1)) {
+        echo "<input type='submit' name='compras' value='Mis compras'>";
+        echo "<input type='submit' name='cesta' value='Cesta de la compra'>";
+    }
+    if ($acceso->puedePermiso(2)) {
+        echo "<input type='submit' name='productos' value='Productos'>";
+        echo "<input type='submit' name='categorias' value='Categorías'>";
+    }
+    if ($acceso->puedePermiso(3)) {
+        echo "<input type='submit' name='usuarios' value='Usuarios'>";
+    }
+
+    echo "</form><div class=\"tarjetas\">";
+
+    foreach ($productos as $prod) {
+        if (!$prod["borrado"]) {
+            echo "<div class='tarjeta'>";
+
+            $fecha = DateTime::createFromFormat('Y-m-d', $prod["fecha_alta"]);
+            $fechaDMY = $fecha->format("d/m/Y");
+
+            if ($img = $prod['foto'] === "")
+                $img = "producto.png";
+
+            echo "<img src='/imagenes/fotos/productos/{$img}' 
+                style='width:60px; height:60px;'>" .
+                "<h2>{$prod['nombre']} - categoría: {$prod['nombre_categoria']}</h2>" .
+                "Fabricante: " . $prod['fabricante'] . "<br>" .
+                "Disponibles: " . $prod["unidades"] . "<br>" .
+                "Fecha de alta: " . $fechaDMY . "<br>" .
+                "Precio: " .number_format($prod["precio_venta"], 2, ',', '.'). "€ <br>";
+
+            echo "<select name='selecUds'>";
+            $uds = $prod["unidades"];
+            for ($i = 1; $i <= $uds; $i++) {
+                echo "<option>{$i}</option>";
+            }
+            echo "</select><button name='comprar' ";
+            echo ($acceso->puedePermiso(1)) ? "" : "disabled=true";
+            echo ">Comprar</button>";
+
+            echo "</div>";
+        }
+    }
 
     echo "</div>";
-}
-
-echo "</div>";
-
 }

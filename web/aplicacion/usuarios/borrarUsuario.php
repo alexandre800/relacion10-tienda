@@ -9,14 +9,13 @@ if ($id == -1) {
     paginaError("No se ha indicado el usuario");
     exit;
 }
-if(!$acceso->puedePermiso(2) || !$acceso->puedePermiso(3)){
+if(!$acceso->puedePermiso(3)){
     paginaError("No tiene permisos necesarios para acceder a esta página");
     exit;
 }
 
 $barra = [
     ["TEXTO" => "inicio", "ENLACE" => "../../index.php"],
-    ["TEXTO" => "página principal", "ENLACE" => "../principal/index.php"],
     ["TEXTO" => "usuarios", "ENLACE" => "index.php"],
     ["TEXTO" => "borrar usuario", "ENLACE" => "borrarUsuario.php?id={$id}"]
 ];
@@ -38,7 +37,7 @@ if(isset($_POST["borrar"])){
 inicioCabecera("APLICACION PRIMER TRIMESTRE");
 cabecera();
 finCabecera();
-inicioCuerpo("Relacion 9", $barra);
+inicioCuerpo("Relacion 10", $barra);
 cuerpo($fila); //llamo a la vista
 finCuerpo();
 
@@ -73,24 +72,8 @@ function cuerpo(array $f)
     <input type="text" name="poblacion" readonly value=<?= $f["poblacion"] ?>>
     <br><br>
 
-    <label for="provincia">Provincia:</label>
-    <input type="text" name="provincia" readonly value=<?= $f["provincia"] ?>>
-    <br><br>
-
-    <label for="cp">Código Postal:</label>
-    <input type="text" name="cp" readonly value=<?= $f["CP"] ?>>
-    <br><br>
-
-    <label for="fecha_nacimiento">Fecha de nacimiento:</label>
-    <input type="date" name="fecha_nacimiento" readonly value=<?= $f["fecha_nacimiento"] ?>>
-    <br><br>
-
     <label for="borrado">Borrado:</label>
     <input type="checkbox" disabled name="borrado" <?= $f["borrado"] ? "checked" : "" ?>>
-    <br><br>
-
-    <label for="foto">Foto:</label>
-    <img src='../../imagenes/fotos/<?= $f["foto"] ?>'>
     <br><br>
 
     <form method="post" onsubmit="return confirm('¿Seguro que deseas borrar este usuario?');">
@@ -98,7 +81,6 @@ function cuerpo(array $f)
     </form>
 
     <a href="index.php">Volver a usuarios</a>
-    <a href="verUsuario.php?id=<?= $f['cod_usuario'] ?>">Ver usuario</a>
 
 <?php
 
