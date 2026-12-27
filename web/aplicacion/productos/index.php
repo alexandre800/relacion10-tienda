@@ -58,14 +58,18 @@ function cuerpo(array $f)
         <tbody>
             <?php
             foreach ($f as $fila) {
+                $pBase=number_format($fila["precio_base"], 2, ',', '.');
+                $pIva=number_format($fila["precio_iva"], 2, ',', '.');
+                $pVenta=number_format($fila["precio_venta"], 2, ',', '.');
+
                 echo "<tr>";
                 echo "<td>{$fila["nombre"]}</td>";
                 echo "<td>{$fila["fabricante"]}</td>";
                 echo "<td>{$fila["unidades"]}</td>";
-                echo "<td>{$fila["precio_base"]}</td>";
-                echo "<td>{$fila["iva"]}</td>";
-                echo "<td>{$fila["precio_iva"]}</td>";
-                echo "<td>{$fila["precio_venta"]}</td>";
+                echo "<td>{$pBase}€</td>";
+                echo "<td>{$fila["iva"]}%</td>";
+                echo "<td>{$pIva}€</td>";
+                echo "<td>{$pVenta}€</td>";
                 echo "<td>{$fila["nombre_categoria"]}</td>";
 
                 $fecha = DateTime::createFromFormat("Y-m-d", $fila["fecha_alta"]);
@@ -73,9 +77,7 @@ function cuerpo(array $f)
 
                 echo $fila["borrado"] ? "<td>Sí</td>" : "<td>No</td>";
 
-                if ($img = $fila['foto'] === "")
-                    $img = "producto.png";
-                echo "<td><img src='../../imagenes/fotos/productos/{$img}'
+                echo "<td><img src='../../imagenes/fotos/productos/{$fila['foto']}'
                 style='width:60px; height:60px;'></td>";
 
                 echo "<td><a href='modificarProducto.php?id={$fila["cod_producto"]}'>Modificar</a>
