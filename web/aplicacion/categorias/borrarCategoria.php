@@ -25,7 +25,6 @@ $fila = mysqli_fetch_assoc($consulta);
 
 if(isset($_POST["borrar"])){
     if(mysqli_query($bd, "UPDATE categorias set borrado='1' where cod_categoria=$id")){
-        $acl->setBorrado($id, true);
         header("location: index.php");
     }else{
         paginaError("Error en el borrado");

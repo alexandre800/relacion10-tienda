@@ -91,41 +91,41 @@ function cuerpo(Acceso $acceso, array $productos, mixed $bd)
                 $categorias[] = $fila;
             }
 
-            foreach($categorias as $categoria){
-                if($prod["nombre_categoria"] === $categoria["nombre"]){
-                    if(!$categoria["borrado"])
+            foreach ($categorias as $categoria) {
+                if ($prod["nombre_categoria"] === $categoria["nombre"]) {
+                    if (!$categoria["borrado"])
                         mostrarProducto($prod, $acceso);
                 }
             }
-
         }
     }
 
     echo "</div>";
 }
 
-function mostrarProducto(array $prod, Acceso $acceso){
+function mostrarProducto(array $prod, Acceso $acceso)
+{
     echo "<div class='tarjeta'>";
 
-            $fecha = DateTime::createFromFormat('Y-m-d', $prod["fecha_alta"]);
-            $fechaDMY = $fecha->format("d/m/Y");
+    $fecha = DateTime::createFromFormat('Y-m-d', $prod["fecha_alta"]);
+    $fechaDMY = $fecha->format("d/m/Y");
 
-            echo "<img src='imagenes/fotos/productos/{$prod['foto']}' 
+    echo "<img src='imagenes/fotos/productos/{$prod['foto']}' 
                 style='width:60px; height:60px;'>" .
-                "<h2>{$prod['nombre']} - categoría: {$prod['nombre_categoria']}</h2>" .
-                "Fabricante: " . $prod['fabricante'] . "<br>" .
-                "Disponibles: " . $prod["unidades"] . "<br>" .
-                "Fecha de alta: " . $fechaDMY . "<br>" .
-                "Precio: " . number_format($prod["precio_venta"], 2, ',', '.') . "€ <br>";
+        "<h2>{$prod['nombre']} - categoría: {$prod['nombre_categoria']}</h2>" .
+        "Fabricante: " . $prod['fabricante'] . "<br>" .
+        "Disponibles: " . $prod["unidades"] . "<br>" .
+        "Fecha de alta: " . $fechaDMY . "<br>" .
+        "Precio: " . number_format($prod["precio_venta"], 2, ',', '.') . "€ <br>";
 
-            echo "<select name='selecUds'>";
-            $uds = $prod["unidades"];
-            for ($i = 1; $i <= $uds; $i++) {
-                echo "<option>{$i}</option>";
-            }
-            echo "</select><button name='comprar' ";
-            echo ($acceso->puedePermiso(1)) ? "" : "disabled=true";
-            echo ">Comprar</button>";
+    echo "<select name='selecUds'>";
+    $uds = $prod["unidades"];
+    for ($i = 1; $i <= $uds; $i++) {
+        echo "<option>{$i}</option>";
+    }
+    echo "</select><button name='comprar' ";
+    echo ($acceso->puedePermiso(1) && $uds>0) ? "" : "disabled=true";
+    echo ">Comprar</button>";
 
-            echo "</div>";
+    echo "</div>";
 }

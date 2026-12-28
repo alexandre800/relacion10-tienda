@@ -84,8 +84,8 @@ if (isset($_POST["add"])) {
     //precio base
     $precioBase = $_POST["precioBase"] ?? "-";
     //$precioBase = floatval($precioBase);
-    $datos["precio_base"]=$precioBase;
-    if(!is_numeric($precioBase))
+    $datos["precio_base"] = $precioBase;
+    if (!is_numeric($precioBase))
         $errores["precioBase"] = "debe ser un número";
     elseif ($precioBase < 0)
         $errores["precioBase"] = "debe ser un número positivo";
@@ -94,8 +94,8 @@ if (isset($_POST["add"])) {
     //iva
     $iva = $_POST["iva"] ?? "-";
     //$iva=intval($iva);
-    $datos["iva"]=$iva;
-    if(!is_numeric($iva))
+    $datos["iva"] = $iva;
+    if (!is_numeric($iva))
         $errores["iva"] = "debe ser un número";
     elseif ($iva < 0 || $iva > 21)
         $errores["iva"] = "debe estar entre 0 y 21";
@@ -116,9 +116,9 @@ if (isset($_POST["add"])) {
 
         // Ruta donde guardar la imagen
         $rutaDestino = "../../imagenes/fotos/productos/" . $nomFoto;
-
-        // Crear una copia en la carpeta destino
-        move_uploaded_file($foto["tmp_name"], $rutaDestino);
+        if (!move_uploaded_file($foto["tmp_name"], $rutaDestino)) {
+            $errores["imagen"]="no se ha podido mover la imagen";
+        }
 
         $datos["foto"] = $nomFoto;
     }
@@ -149,7 +149,7 @@ if (isset($_POST["add"])) {
             //redirige a productos
             header("location: index.php");
         } else { //página de error si falla el update
-            paginaError("error en la modificación");
+            paginaError("error en la modificación: " . mysqli_error($bd));
             exit;
         }
     }
