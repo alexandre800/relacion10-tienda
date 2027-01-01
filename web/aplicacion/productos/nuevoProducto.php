@@ -55,8 +55,16 @@ if (isset($_POST["add"])) {
 
     //fecha alta
     $fechaAlta = $_POST["fechaAlta"] ?? "";
+    $datos["fecha_alta"]=$fechaAlta;
     if (!validaFecha($fechaAlta, "29/2/2010"))
         $errores["fechaAlta"] = "fecha no válida";
+    else{
+        $fecha1 = DateTime::createFromFormat('d/m/Y', $fechaAlta);
+        $fechaHoy = new DateTime();
+        if($fecha1>$fechaHoy){
+            $errores["fechaAlta"] = "no puede ser mayor a la fecha de hoy";
+        }
+    }
 
     //unidades
     $unidades = $_POST["unidades"] ?? "";

@@ -129,3 +129,8 @@ body {
     margin: 5px;
     /* width: 40%; */
 }
+.filtros{
+    border: 2px solid black;
+    margin: 10px;
+    padding: 10px;
+}
